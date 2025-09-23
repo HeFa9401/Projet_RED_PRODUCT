@@ -1,0 +1,97 @@
+import { useState } from "react";
+import axios from "axios";
+
+export default function VerifyCode() {
+  const [form, setForm] = useState({
+    email: "",
+    code: "",
+    password: "",
+    confirm_password: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+    try {
+      await axios.post("http://127.0.0.1:8000/api/password/reset", {
+        email: form.email,
+        code: form.code,
+        password: form.password,
+        password_confirmation: form.confirm_password,
+      });
+      setMessage("✅ Mot de passe réinitialisé avec succès !");
+    } catch (error) {
+      setMessage("❌ " + (error.response?.data?.message || "Échec de la réinitialisation."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ backgroundColor: "#494C4F" }}
+    >
+      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+        <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
+          Vérifier le code
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="email"
+            name="email"
+            placeholder="Votre email"
+            value={form.email}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-600"
+            required
+          />
+          <input
+            type="text"
+            name="code"
+            placeholder="Code reçu par email"
+            value={form.code}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-600"
+            required
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Nouveau mot de passe"
+            value={form.password}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-600"
+            required
+          />
+          <input
+            type="password"
+            name="confirm_password"
+            placeholder="Confirmer le mot de passe"
+            value={form.confirm_password}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-600"
+            required
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gray-700 hover:bg-gray-800 text-white py-2 px-4 rounded-lg transition"
+          >
+            {loading ? "Vérification..." : "Réinitialiser"}
+          </button>
+        </form>
+        {message && (
+          <p className="mt-4 text-center text-sm text-gray-700">{message}</p>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,45 +1,68 @@
- import { Link } from "react-router-dom";
+import { useState } from "react";
+import axios from "axios";
 import Logo from "./Logo";
 
 export default function Reset() {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+    try {
+      await axios.post("http://127.0.0.1:8000/api/forgot-password", { email });
+      setMessage("✅ Un code a été envoyé à votre email.");
+    } catch (error) {
+      setMessage("❌ " + (error.response?.data?.message || "Erreur lors de l’envoi du code."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-[#494C4F]">
-      {/* Logo */}
-      <Logo />
+<div
+      className="min-h-screen flex flex-col justify-center items-center bg-cover bg-center relative"
+      style={{
+        backgroundImage: "url('public/sidebar-bg.jpg')", // même image que la sidebar
+      }}
+    >
+      {/* Overlay sombre */}
+      <div className="absolute inset-0 bg-[#494C4F]/65"></div>
 
-      {/* Formulaire */}
-      <div className="w-96 bg-white rounded-md shadow-lg p-6 mt-6">
-        <h3 className="text-lg font-bold mb-4">Mot de passe oublié ?</h3>
-        <p className="text-sm text-gray-600 mb-6">
-          Entrez votre adresse e-mail ci-dessous et nous vous enverrons des
-          instructions pour réinitialiser votre mot de passe.
-        </p>
+      {/* Contenu */}
+      <div className="relative z-10 flex flex-col items-center">
+        {/* Logo */}
+        <Logo />
 
-        <form className="space-y-6">
+        {/* Formulaire */}
+        <div className="w-96 h-[350px] bg-white rounded-md shadow-lg p-6 mt-6">
+          <h2 className="text-center text-gray-600 mb-8">
+            Réinitialiser le mot de passe
+          </h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="email"
-            placeholder="Votre e-mail"
-            className="w-full p-2 border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-yellow-400"
+            placeholder="Votre email"
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-600"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
           />
-
           <button
             type="submit"
-            className="w-full bg-[#1F2937] text-white py-2 rounded-md hover:bg-gray-800 transition"
+            disabled={loading}
+            className="w-full bg-gray-700 hover:bg-gray-800 text-white py-2 px-4 rounded-lg transition"
           >
-            Envoyer
+            {loading ? "Envoi..." : "Recevoir le code"}
           </button>
         </form>
+        {message && (
+          <p className="mt-4 text-center text-sm text-gray-700">{message}</p>
+        )}
       </div>
-
-      {/* Lien retour */}
-      <div className="text-center mt-4">
-        <p className="text-sm text-white">
-          Revenir à la{" "}
-          <Link to="/login" className="text-yellow-400 underline hover:text-yellow-300">
-            connexion
-          </Link>
-        </p>
-      </div>
+    </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
 export default function AjoutHotel() {
   const navigate = useNavigate();
@@ -14,14 +14,23 @@ export default function AjoutHotel() {
     device: "XOF",
     photo: null,
   });
-
-  const handleFile = (e) => {
-    setForm((f) => ({ ...f, photo: e.target.files[0] }));
-  };
+  const [preview, setPreview] = useState(null);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((f) => ({ ...f, [name]: value }));
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    setForm({ ...form, photo: file });
+    if (file) {
+      setPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const removePhoto = () => {
+    setForm({ ...form, photo: null });
+    setPreview(null);
   };
 
   const handleSubmit = async (e) => {
@@ -35,130 +44,136 @@ export default function AjoutHotel() {
       formData.append("telephone", form.telephone);
       formData.append("prix_par_nuit", form.prix_par_nuit);
       formData.append("device", form.device);
-      if (form.photo) formData.append("photo", form.photo);
+      if (form.photo) {
+        formData.append("photo", form.photo);
+      }
 
       await axios.post("http://127.0.0.1:8000/api/hotels", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       alert("Hôtel ajouté avec succès !");
-      navigate("/dashboard", { state: { activeMenu: "hotels" } });
-
+      navigate("/dashboard");
     } catch (error) {
-      console.error("Erreur ajout hôtel:", error.response?.data || error.message);
-      alert("Erreur lors de l’ajout de l’hôtel");
+      console.error("Erreur ajout hôtel:", error.response?.data || error);
+      alert("Erreur lors de l'ajout d'un hotel");
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex items-center gap-4 mb-6">
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="flex items-center text-gray-700 hover:text-black"
-          >
-            <ArrowLeft className="mr-2" />
-          </button>
-          <h1 className="text-xl font-bold">CRÉER UN NOUVEAU HÔTEL</h1>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white shadow rounded-lg p-6 space-y-4"
+      <div className="flex items-center mb-6">
+        <button
+          onClick={() => navigate("/dashboard")}
+          className="flex items-center text-gray-700 hover:text-black"
         >
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Nom de l'hôtel</label>
-              <input
-                name="nom"
-                value={form.nom}
-                onChange={handleChange}
-                className="w-full border rounded px-3 py-2"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Adresse</label>
-              <input
-                name="adresse"
-                value={form.adresse}
-                onChange={handleChange}
-                className="w-full border rounded px-3 py-2"
-                required
-              />
-            </div>
-          </div>
+          <ArrowLeft className="mr-2" />
+        </button>
+        <h1 className="text-xl font-bold">Créer un nouvel hôtel</h1>
+      </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">E-mail</label>
-              <input
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={handleChange}
-                className="w-full border rounded px-3 py-2"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Téléphone</label>
-              <input
-                name="telephone"
-                value={form.telephone}
-                onChange={handleChange}
-                className="w-full border rounded px-3 py-2"
-              />
-            </div>
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input
+          type="text"
+          name="nom"
+          placeholder="Nom de l'hôtel"
+          value={form.nom}
+          onChange={handleChange}
+          className="w-full border p-2 rounded"
+          required
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          value={form.email}
+          onChange={handleChange}
+          className="w-full border p-2 rounded"
+          required
+        />
+        <input
+          type="text"
+          name="adresse"
+          placeholder="Adresse"
+          value={form.adresse}
+          onChange={handleChange}
+          className="w-full border p-2 rounded"
+          required
+        />
+        <input
+          type="text"
+          name="telephone"
+          placeholder="Téléphone"
+          value={form.telephone}
+          onChange={handleChange}
+          className="w-full border p-2 rounded"
+          required
+        />
+        <input
+          type="number"
+          name="prix_par_nuit"
+          placeholder="Prix par nuit"
+          value={form.prix_par_nuit}
+          onChange={handleChange}
+          className="w-full border p-2 rounded"
+          required
+        />
+        <select
+          name="device"
+          value={form.device}
+          onChange={handleChange}
+          className="w-full border p-2 rounded"
+        >
+          <option value="XOF">XOF</option>
+          <option value="EUR">EUR</option>
+          <option value="USD">USD</option>
+        </select>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Prix par nuit</label>
-              <input
-                name="prix_par_nuit"
-                type="number"
-                value={form.prix_par_nuit}
-                onChange={handleChange}
-                className="w-full border rounded px-3 py-2"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Devise</label>
-              <select
-                name="device"
-                value={form.device}
-                onChange={handleChange}
-                className="w-full border rounded px-3 py-2"
-              >
-                <option value="XOF">XOF (CFA)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="USD">USD ($)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Photo</label>
+        {/* Champ photo custom cliquable */}
+        <div>
+          <label className="block text-gray-700 mb-1">Ajouter une photo</label>
+          <div className="border-dashed border-2 border-gray-400 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50">
             <input
               type="file"
               accept="image/*"
-              onChange={handleFile}
-              className="w-full"
+              onChange={handleFileChange}
+              className="hidden"
+              id="photo"
             />
+            <label htmlFor="photo" className="cursor-pointer text-blue-600">
+              📷 ajouter une image
+            </label>
           </div>
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2 rounded text-white font-bold"
-              style={{ backgroundColor: "#555555" }}
-            >
-              Enregistrer
-            </button>
-          </div>
-        </form>
-      </div>
+          {/* Prévisualisation */}
+          {preview && (
+            <div className="mt-3 relative">
+              <img
+                src={preview}
+                alt="Prévisualisation"
+                className="w-40 h-40 object-cover rounded-lg border"
+              />
+              <button
+                type="button"
+                onClick={removePhoto}
+                className="absolute top-1 right-1 bg-red-500 text-white rounded-full px-2 py-1 text-xs"
+              >
+                ❌
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            className="px-6 py-2 rounded text-white font-bold"
+            style={{ backgroundColor: "#555555" }}
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
